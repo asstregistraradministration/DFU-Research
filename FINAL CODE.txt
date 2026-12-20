@@ -1,0 +1,475 @@
+clc;
+clear all;
+close all;
+warning('off','all');
+% Get The Foot Image in specific folder
+[filename,pathname] = uigetfile('*.jpg');
+im = imread([pathname,filename]);
+figure,imshow(im);title('Input Image');impixelinfo;
+% COnvert the Gray Scale
+[r,c,o] = size(im);
+if o == 3
+    gray = im2double(rgb2gray(im));
+else 
+    gray = im2double(im);    
+end
+figure,imshow(gray);impixelinfo;title('Gray Image');
+mask = zeros(size(gray));
+mask(25:end-25,25:end-25) = 1;
+M = activecontour(gray,mask,500);
+figure,imshow(M);
+[filename,pathname] = uigetfile('*.xlsx');
+temp = xlsread([pathname,filename]);
+a=temp;
+%b=convtemp([a],'F','C')
+temppat=M.*a;
+figure;
+imshow(temppat),impixelinfo;
+[m,n,p] = size(M) ;
+I1 = M(:,1:round(n/2),1:p) ;   % left half 
+I2 = M(:,round(n/2):end,1:p) ;% right half
+[m,n,p] = size(temppat) ;
+I3 = temppat(:,1:round(n/2),1:p) ;   % left half 
+I4 = temppat(:,round(n/2):end,1:p) ;% right half
+
+I1=im2bw(I1);
+figure
+imshow(I1);impixelinfo;
+[m,n]=size(I1);
+flag=0;
+for i=1:m
+    for j=1:(n)
+        if (I1(i,j)==1)
+            top_loc=[j,i];
+            flag=1;
+            break
+        end
+    end
+    if (flag==1)
+        break;
+    end
+end
+
+flag=0;
+for i=m:-1:1
+    for j=1:(n)
+        if (I1(i,j)==1)
+            bot_loc=[j,i];
+            flag=1;
+            break
+        end
+    end
+    if (flag==1)
+        break;
+    end
+end
+
+flag=0;
+for j=1:(n)
+    for i=1:m
+        if (I1(i,j)==1)
+            left_loc=[j,i];
+            flag=1;
+            break
+        end
+    end
+    if (flag==1)
+        break;
+    end
+end
+
+flag=0;
+for j=(n):-1:1
+    for i=1:m
+        if (I1(i,j)==1)
+            right_loc=[j,i];
+            flag=1;
+            break
+        end
+    end
+    if (flag==1)
+        break;
+    end
+end
+
+J=imcrop(I3,[left_loc(1),top_loc(2),right_loc(1)-left_loc(1),bot_loc(2)-top_loc(2)]);
+figure,
+imshow(J);
+
+%LEFT ROI
+maxValue = max(J(:));
+[rows, columns] = find(J == maxValue);
+if (maxValue>=32.5 && maxValue<=39)
+   markerSize = 10;
+hold on
+for k = 1 : length(rows)
+   plot(columns(k), rows(k), 'r+', 'MarkerSize', markerSize);
+   plot(columns(k), rows(k), 'ro', 'MarkerSize', markerSize);	
+end
+end
+
+
+[m,n,~]=size(J);
+J1=imcrop(J,[1,1,round(n*(65/100)),round(m*(60/100))]);
+figure,imshow(J1);
+
+
+[m,n,~]=size(J);
+J2=imcrop(J,[round(n*(65/100)),1,round(n*(35/100)),round(m*(60/100))]);
+figure,imshow(J2);
+
+
+[m,n,~]=size(J);
+J3=imcrop(J,[1,round(m*(60/100)),round(n*(65/100)),round(m*(40/100))]);
+figure,imshow(J3);
+
+
+[m,n,~]=size(J);
+J4=imcrop(J,[round(n*(65/100)),round(m*(60/100)),round(n*(35/100)),round(m*(40/100))]);
+figure,imshow(J4);
+figure,subplot(2,2,1);imshow(J1);title('LPA');impixelinfo;
+subplot(2,2,2);imshow(J2);title('MPA');impixelinfo;
+subplot(2,2,3);imshow(J3);title('LCA');impixelinfo;
+subplot(2,2,4);imshow(J4);title('MCA');impixelinfo;
+
+%Mean
+LeftLPA=mean(J1(J1>22));
+display(LeftLPA);
+LeftMPA=mean(J2(J2>22))
+display(LeftMPA);
+LeftLCA=mean(J3(J3>22))
+display(LeftLCA);
+LeftMCA=mean(J4(J4>22));
+display(LeftMCA);
+
+%STD
+LLPASTD=std(J1(:));
+display(LLPASTD);
+LMPASTD=std(J2(:));
+display(LMPASTD);
+LLCASTD=std(J3(:));
+display(LLCASTD);
+LMCASTD=std(J4(:));
+display(LMCASTD);
+
+
+
+
+
+I2=im2bw(I2);
+figure
+imshow(I2);impixelinfo;
+[m,n]=size(I2);
+
+flag=0;
+for i=1:m
+    for j=1:(n)
+        if (I2(i,j)==1)
+            top_loc=[j,i];
+            flag=1;
+            break
+        end
+    end
+    if (flag==1)
+        break;
+    end
+end
+
+flag=0;
+for i=m:-1:1
+    for j=1:(n)
+        if (I2(i,j)==1)
+            bot_loc=[j,i];
+            flag=1;
+            break
+        end
+    end
+    if (flag==1)
+        break;
+    end
+end
+
+flag=0;
+for j=1:(n)
+    for i=1:m
+        if (I2(i,j)==1)
+            left_loc=[j,i];
+            flag=1;
+            break
+        end
+    end
+    if (flag==1)
+        break;
+    end
+end
+
+flag=0;
+for j=(n):-1:1
+    for i=1:m
+        if (I2(i,j)==1)
+            right_loc=[j,i];
+            flag=1;
+            break
+        end
+    end
+    if (flag==1)
+        break;
+    end
+end
+
+Jk=imcrop(I4,[left_loc(1),top_loc(2),right_loc(1)-left_loc(1),bot_loc(2)-top_loc(2)]);
+figure,
+imshow(Jk);
+
+%RIGHT ROI
+maxValue1 = max(Jk(:));
+[rows, columns] = find(Jk == maxValue1);
+if (maxValue1>=32.5 && maxValue1<=39)
+   markerSize = 10;
+hold on
+for k = 1 : length(rows)
+   plot(columns(k), rows(k), 'r+', 'MarkerSize', markerSize);
+   plot(columns(k), rows(k), 'ro', 'MarkerSize', markerSize);	
+end
+end
+
+
+[m,n,~]=size(Jk);
+Jk1=imcrop(Jk,[1,1,round(n*(35/100)),round(m*(60/100))]);
+figure,imshow(Jk1);
+
+
+[m,n,~]=size(Jk);
+Jk2=imcrop(Jk,[round(n*(35/100)),1,round(n*(65/100)),round(m*(60/100))]);
+figure,imshow(Jk2);
+
+
+[m,n,~]=size(Jk);
+Jk3=imcrop(Jk,[1,round(m*(60/100)),round(n*(35/100)),round(m*(40/100))]);
+figure,imshow(Jk3);
+
+
+[m,n,~]=size(Jk);
+Jk4=imcrop(Jk,[round(n*(35/100)),round(m*(60/100)),round(n*(65/100)),round(m*(40/100))]);
+figure,imshow(Jk4);
+figure,subplot(2,2,1);imshow(Jk1);title('MPA');impixelinfo;
+subplot(2,2,2);imshow(Jk2);title('LPA');impixelinfo;
+subplot(2,2,3);imshow(Jk3);title('MCA');impixelinfo;
+subplot(2,2,4);imshow(Jk4);title('LCA');impixelinfo;
+
+%R-Mean
+RightLPA=mean(Jk1(Jk1>22));
+display(RightLPA);
+RightMPA=mean(Jk2(Jk2>22))
+display(RightMPA);
+RightLCA=mean(Jk3(Jk3>22))
+display(RightLCA);
+RightMCA=mean(Jk4(Jk4>22));
+display(RightMCA);
+
+%R-STD
+RLPASTD=std(Jk1(:));
+display(RLPASTD);
+RMPASTD=std(Jk2(:));
+display(RMPASTD);
+RLCASTD=std(Jk3(:));
+display(RLCASTD);
+RMCASTD=std(Jk4(:));
+display(RMCASTD);
+
+
+%TCI
+a=27.7
+b=26.7
+c=27.5
+d=28.5
+A=a+b+c+d
+B=LeftLPA+LeftMPA+LeftLCA+LeftMCA
+
+C=B-A
+F=RightLPA+RightMPA+RightLCA+RightMCA
+D=C/4
+LeftTCI=D
+V=F-A
+r=V/4
+RightTCI=r
+ET1=B/4
+ET2=F/4
+
+%Estimated temperature difference
+ETD1=B-F
+ETD=abs(ETD1)
+
+%Hotspot estimator
+%for left
+k=max(J(:));
+Cl=mean(J(J>28));
+HSE1=k-Cl
+
+% for right
+k1=max(Jk(:))
+CL1=mean(Jk(Jk>28))
+HSE2=k1-CL1
+
+%Classification
+
+if ((LeftTCI>=1.5)&&(LeftTCI<=2))
+    msgbox('Leftleg-class 1');
+ elseif ((LeftTCI>=2.01)&&(LeftTCI<=3))
+    msgbox('Leftleg-class 2');
+elseif ((LeftTCI>=3.01)&&(LeftTCI<=4))
+    msgbox('Leftleg-class 3');
+elseif ((LeftTCI>=4.01)&&(LeftTCI<=5))
+    msgbox('Leftleg-class 4');
+    elseif ((LeftTCI>=5.01))
+    msgbox('Leftleg-class 5');
+else
+      display('Normal');
+end
+
+if ((RightTCI>=1.5)&&(RightTCI<=2))
+    msgbox('Rightleg-class 1');
+ elseif ((RightTCI>=2.01)&&(RightTCI<=3))
+    msgbox('Rightleg-class 2');
+elseif ((RightTCI>=3.01)&&(RightTCI<=4))
+    msgbox('Rightleg-class 3');
+elseif ((RightTCI>=4.01)&&(RightTCI<=5))
+    msgbox('Rightleg-class 4');
+    elseif ((RightTCI>=5.01))
+    msgbox('Rightleg-class 5');
+else
+      display('Normal');
+end
+
+%Classificaton based on HSE
+
+if ((HSE1>=2.2))
+    display('Rightleg-Abnormal')
+elseif ((HSE1<2.2))
+    display('Rightleg-Normal')
+else 
+    display('No match found')
+end
+
+
+if ((HSE2>=2.25))
+    display('Lefttleg-Abnormal')
+elseif((HSE2<2.25))
+    display('Leftleg-Normal')
+else
+    display('No match found')
+end
+   
+%%%%%%%%%%%
+
+[row col v] = find(J1);
+[x]=size (v);
+flag=0;
+for i=1:x
+      if (v(i)>10 && v(i)<20)
+          msgbox('Leftleg-LPA region has early stage of ulcer')
+      break
+        end
+    
+   if (flag==1)
+        break;
+   end
+end
+
+[row col v] = find(J2);
+[x]=size (v);
+flag=0;
+for i=1:x
+      if (v(i)>10 && v(i)<20)
+          msgbox('Leftleg-MPA region has early stage of ulcer')
+      break
+        end
+    
+   if (flag==1)
+        break;
+   end
+end
+
+[row col v] = find(J3);
+[x]=size (v);
+flag=0;
+for i=1:x
+      if (v(i)>10 && v(i)<20)
+          msgbox('Leftleg-LCA region has early stage of ulcer')
+      break
+        end
+    
+   if (flag==1)
+        break;
+   end
+end
+
+[row col v] = find(J4);
+[x]=size (v);
+flag=0;
+for i=1:x
+      if (v(i)>10 && v(i)<20)
+          msgbox('Leftleg-MCA region has early stage of ulcer')
+      break
+        end
+    
+   if (flag==1)
+        break;
+   end
+end
+
+[row col v] = find(Jk1);
+[x]=size (v);
+flag=0;
+for i=1:x
+      if (v(i)>10 && v(i)<20)
+          msgbox('Rightleg-LPA region has early stage of ulcer')
+      break
+        end
+    
+   if (flag==1)
+        break;
+   end
+end
+
+[row col v] = find(Jk2);
+[x]=size (v);
+flag=0;
+for i=1:x
+      if (v(i)>10 && v(i)<20)
+          msgbox('Rightleg-MPA region has early stage of ulcer')
+      break
+        end
+    
+   if (flag==1)
+        break;
+   end
+end
+
+[row col v] = find(Jk3);
+[x]=size (v);
+flag=0;
+for i=1:x
+      if (v(i)>10 && v(i)<20)
+          msgbox('Rightleg-LCA region has early stage of ulcer')
+      break
+        end
+    
+   if (flag==1)
+        break;
+   end
+end
+
+[row col v] = find(Jk4);
+[x]=size (v);
+flag=0;
+for i=1:x
+      if (v(i)>10 && v(i)<20)
+          msgbox('Rightleg-MCA region has early stage of ulcer')
+      break
+        end
+    
+   if (flag==1)
+        break;
+   end
+end

@@ -1,0 +1,30 @@
+load Classy1.mat
+group = Classy(:,4);
+grouphat = Classy(:,5);
+stats = confusionmatStats(group,grouphat) 
+[C,order] = confusionmat(group,grouphat)
+Class = {'Normal';'Class 1';'Class 2';'Class 3';'Class 4';'Class 5'};
+f = figure;
+t = uitable(f,'Data',C,'Position',[10 250 530 130]);
+t.ColumnName = {'Normal','Class 1','Class 2','Class 3','Class 4','Class 5'};
+t.RowName = {'Normal','Class 1','Class 2','Class 3','Class 4','Class 5'};
+t = uitable(f,'Data',stats.accuracy,'Position',[200 70 160 150]);
+t.ColumnName = {'Accuracy'};
+t.RowName = {'Normal','Class 1','Class 2','Class 3','Class 4','Class 5'};
+ET=Classy(:,1);
+TCI=Classy(:,2);
+HSE=Classy(:,3);
+figure
+gscatter(ET,TCI,group,'rgbcym')
+legend('Normal','Class 1','Class 2','Class 3','Class 4','Class 5')
+title('Classification based on ET & TCI')
+figure
+gscatter(HSE,TCI,group,'rgbcym')
+legend('Normal','Class 1','Class 2','Class 3','Class 4','Class 5')
+title('Classification based on TCI & HSE')
+figure
+gscatter(HSE,ET,group,'rgbcym')
+legend('Normal','Class 1','Class 2','Class 3','Class 4','Class 5')
+title('Classification based on ET & HSE')
+figure
+scatter3(ET,TCI,HSE,'r');
